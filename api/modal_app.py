@@ -2,9 +2,13 @@ import modal
 
 app = modal.App("vance-harris-ctc")
 
-image = modal.Image.debian_slim(python_version="3.11").pip_install(
-    "policyengine-us==1.95.0",
-    "fastapi[standard]",
+image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install(
+        "policyengine-us==1.95.0",
+        "fastapi[standard]",
+    )
+    .add_local_python_source("number_inputs")
 )
 
 
@@ -64,11 +68,25 @@ def calculate(
     child_ages: str = "5",
     earnings: int = 50000,
 ):
+    from fastapi import HTTPException
     from policyengine_us import Simulation
     from policyengine_core.reforms import Reform
 
-    ages = [int(a) for a in child_ages.split(",") if a.strip()]
+    from number_inputs import NumberInputError, read_number_inputs
+
+    try:
+        ages = [int(a) for a in child_ages.split(",") if a.strip()]
+    except ValueError as error:
+        raise HTTPException(
+            400, "`child_ages` must be whole numbers separated by commas."
+        ) from error
     situation = create_situation(is_married, ages, earnings)
+    try:
+        situation = read_number_inputs(
+            situation, Simulation.default_tax_benefit_system_instance
+        )
+    except NumberInputError as error:
+        raise HTTPException(400, str(error)) from error
 
     # Baseline
     baseline = float(
