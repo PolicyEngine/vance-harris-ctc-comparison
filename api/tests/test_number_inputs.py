@@ -23,7 +23,7 @@ HOUSEHOLD = {
         "home": {
             "members": ["abc"],
             "state_name": {"2026": "CA"},
-            "county_fips": {"2026": "06037"},
+            "zip_code": {"2026": "02139"},
         }
     },
     "axes": [[{"name": "employment_income", "min": 0, "max": 9, "count": 2}]],
