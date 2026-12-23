@@ -1,12 +1,13 @@
+from pathlib import Path
+
 import modal
 
 app = modal.App("vance-harris-ctc")
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
-    .pip_install(
-        "policyengine-us==1.95.0",
-        "fastapi[standard]",
+    .pip_install_from_requirements(
+        str(Path(__file__).with_name("requirements.txt"))
     )
     .add_local_python_source("number_inputs")
 )
